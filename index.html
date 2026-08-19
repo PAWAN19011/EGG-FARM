@@ -1,0 +1,4758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Poultry Farm Manager</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<style>
+:root{
+    --green:#16a34a;
+    --green2:#166534;
+    --blue:#2563eb;
+    --red:#dc2626;
+    --amber:#d97706;
+    --bg:#f4f7fb;
+    --card:#fff;
+    --text:#172033;
+    --muted:#64748b;
+    --border:#e2e8f0;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Inter,Arial,sans-serif;
+    background:linear-gradient(135deg,#f0fdf4,#f8fafc 45%,#eff6ff);
+    color:var(--text);
+}
+
+.hidden{
+    display:none!important;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+    padding:22px;
+}
+
+.card{
+    background:rgba(255,255,255,.94);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:22px;
+    margin-bottom:18px;
+    box-shadow:0 10px 35px rgba(15,23,42,.07);
+}
+
+.login-page{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:radial-gradient(circle at top,#4ade80,#166534 55%,#052e16);
+}
+
+.login-card{
+    width:100%;
+    max-width:430px;
+    background:#fff;
+    border-radius:24px;
+    padding:34px;
+    box-shadow:0 25px 80px #0005;
+}
+
+.logo{
+    text-align:center;
+    font-size:55px;
+}
+
+h1,h2,h3{
+    margin-top:0;
+}
+
+.subtitle,
+.muted{
+    color:var(--muted);
+}
+
+label{
+    display:block;
+    font-weight:700;
+    margin-bottom:7px;
+    font-size:14px;
+}
+
+input,
+select{
+    width:100%;
+    padding:12px 13px;
+    border:1px solid #cbd5e1;
+    border-radius:11px;
+    font-size:15px;
+    background:#fff;
+}
+
+input:focus,
+select:focus{
+    outline:2px solid #bbf7d0;
+    border-color:var(--green);
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:16px;
+}
+
+.form-group{
+    margin-bottom:2px;
+}
+
+button{
+    border:0;
+    border-radius:11px;
+    padding:11px 16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:hover{
+    transform:translateY(-1px);
+}
+
+button:disabled{
+    opacity:.55;
+    cursor:not-allowed;
+}
+
+.primary{
+    background:var(--green);
+    color:#fff;
+}
+
+.primary:hover{
+    background:#15803d;
+}
+
+.blue{
+    background:var(--blue);
+    color:#fff;
+}
+
+.red{
+    background:var(--red);
+    color:#fff;
+}
+
+.dark{
+    background:#0f172a;
+    color:#fff;
+}
+
+.light{
+    background:#e2e8f0;
+    color:#0f172a;
+}
+
+.amber{
+    background:#f59e0b;
+    color:#fff;
+}
+
+.login-button{
+    width:100%;
+    padding:14px;
+    margin-top:8px;
+    font-size:16px;
+}
+
+.link-button{
+    background:none;
+    color:var(--green2);
+    padding:5px;
+}
+
+.status{
+    padding:11px;
+    border-radius:10px;
+    margin-top:14px;
+}
+
+.status.error{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.status.success{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    background:#fff;
+    border:1px solid var(--border);
+    padding:18px 22px;
+    border-radius:20px;
+    margin-bottom:18px;
+}
+
+.header h1{
+    margin-bottom:4px;
+}
+
+.header-actions{
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+}
+
+.tabs{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.tab{
+    padding:18px;
+    border:1px solid var(--border);
+    background:#fff;
+    border-radius:17px;
+    text-align:left;
+}
+
+.tab.active{
+    border:2px solid var(--green);
+    background:#f0fdf4;
+}
+
+.tab strong{
+    display:block;
+    font-size:17px;
+    margin-bottom:5px;
+}
+
+.tab span{
+    color:var(--muted);
+    font-size:13px;
+}
+
+.farm-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:15px;
+}
+
+.farm-card{
+    border:2px solid var(--border);
+    border-radius:18px;
+    padding:20px;
+    background:#fff;
+    cursor:pointer;
+}
+
+.farm-card:hover{
+    border-color:var(--green);
+    box-shadow:0 10px 25px #16a34a18;
+}
+
+.badge{
+    padding:5px 9px;
+    border-radius:20px;
+    background:#dcfce7;
+    color:#166534;
+    font-size:12px;
+}
+
+.farm-title{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.farm-info{
+    line-height:1.9;
+    color:var(--muted);
+}
+
+.summary-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:13px;
+}
+
+.summary-card{
+    background:#f8fafc;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:17px;
+}
+
+.summary-card span{
+    display:block;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.summary-card strong{
+    display:block;
+    font-size:23px;
+    margin-top:6px;
+}
+
+.section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.toolbar{
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+}
+
+.filter-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:12px;
+    align-items:end;
+}
+
+.table-container{
+    overflow:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:1050px;
+}
+
+th,
+td{
+    padding:11px;
+    border-bottom:1px solid var(--border);
+    text-align:left;
+    white-space:nowrap;
+}
+
+th{
+    background:#f8fafc;
+}
+
+.empty{
+    text-align:center;
+    color:var(--muted);
+    padding:28px;
+}
+
+.stock-box{
+    padding:15px;
+    border-radius:14px;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    margin:15px 0;
+}
+
+.stock-box strong{
+    font-size:20px;
+}
+
+.profit{
+    color:#15803d;
+    font-weight:700;
+}
+
+.loss{
+    color:#b91c1c;
+    font-weight:700;
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:#0f172a99;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    z-index:100;
+}
+
+.modal-card{
+    background:#fff;
+    width:100%;
+    max-width:520px;
+    border-radius:20px;
+    padding:23px;
+}
+
+.modal-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.info-box{
+    padding:13px 15px;
+    background:#f0fdf4;
+    border:1px solid #bbf7d0;
+    border-radius:12px;
+    margin-top:15px;
+    color:#166534;
+}
+
+.warning-box{
+    padding:13px 15px;
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    border-radius:12px;
+    margin-top:15px;
+    color:#9a3412;
+}
+
+.inventory-box{
+    padding:16px;
+    background:#f0fdf4;
+    border:1px solid #bbf7d0;
+    border-radius:14px;
+    margin-top:15px;
+}
+
+.inventory-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-top:12px;
+}
+
+.inventory-item{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:13px;
+}
+
+.inventory-item span{
+    display:block;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.inventory-item strong{
+    display:block;
+    margin-top:4px;
+    font-size:20px;
+}
+
+@media(max-width:750px){
+
+    .container{
+        padding:12px;
+    }
+
+    .form-grid,
+    .tabs{
+        grid-template-columns:1fr;
+    }
+
+    .inventory-grid{
+        grid-template-columns:1fr;
+    }
+
+    .header{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .login-card{
+        padding:25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN ================= -->
+
+<div id="loginPage" class="login-page">
+
+    <div class="login-card">
+
+        <div class="logo">🐔</div>
+
+        <h1 style="text-align:center">
+            Poultry Farm Manager
+        </h1>
+
+        <p class="subtitle" style="text-align:center">
+            Farm production • Chicken management • Egg trading
+        </p>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+
+                <label>Email / Username</label>
+
+                <input
+                    id="loginEmail"
+                    type="email"
+                    required
+                    placeholder="Enter your email"
+                >
+
+            </div>
+
+            <div
+                class="form-group"
+                style="margin-top:15px"
+            >
+
+                <label>Password</label>
+
+                <input
+                    id="loginPassword"
+                    type="password"
+                    required
+                    placeholder="Enter password"
+                >
+
+            </div>
+
+            <button
+                id="loginBtn"
+                class="primary login-button"
+            >
+                Login
+            </button>
+
+        </form>
+
+        <div id="loginStatus"></div>
+
+        <div style="text-align:center">
+
+            <button
+                class="link-button"
+                onclick="showForgot()"
+            >
+                Forgot Password?
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= FORGOT PASSWORD ================= -->
+
+<div id="forgotPage" class="login-page hidden">
+
+    <div class="login-card">
+
+        <div class="logo">🔐</div>
+
+        <h1 style="text-align:center">
+            Reset Password
+        </h1>
+
+        <p
+            class="subtitle"
+            style="text-align:center"
+        >
+            Enter your registered email
+        </p>
+
+        <input
+            id="resetEmail"
+            type="email"
+            placeholder="Email"
+        >
+
+        <button
+            class="primary login-button"
+            onclick="resetPassword()"
+        >
+            Send Reset Link
+        </button>
+
+        <div id="resetStatus"></div>
+
+        <div style="text-align:center">
+
+            <button
+                class="link-button"
+                onclick="showLogin()"
+            >
+                ← Back to Login
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= APP ================= -->
+
+<div id="app" class="hidden">
+
+<div class="container">
+
+    <div class="header">
+
+        <div>
+
+            <h1>
+                🐔 Poultry Farm Manager
+            </h1>
+
+            <div
+                id="userEmail"
+                class="muted"
+            ></div>
+
+        </div>
+
+        <div class="header-actions">
+
+            <button
+                class="light"
+                onclick="goHome()"
+            >
+                Dashboard
+            </button>
+
+            <button
+                class="red"
+                onclick="logout()"
+            >
+                Logout
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div id="dashboard">
+
+        <div class="tabs">
+
+            <button
+                id="tabProduction"
+                class="tab active"
+                onclick="switchModule('production')"
+            >
+
+                <strong>
+                    🥚 Egg Production
+                </strong>
+
+                <span>
+                    Own Farm eggs, feed cost and farm profit.
+                </span>
+
+            </button>
+
+
+            <button
+                id="tabChicken"
+                class="tab"
+                onclick="switchModule('chicken')"
+            >
+
+                <strong>
+                    🐔 Chicken Management
+                </strong>
+
+                <span>
+                    Current chickens, deaths and remaining chickens.
+                </span>
+
+            </button>
+
+
+            <button
+                id="tabTrading"
+                class="tab"
+                onclick="switchModule('trading')"
+            >
+
+                <strong>
+                    🥚🔄 Egg Trading
+                </strong>
+
+                <span>
+                    Taking/buying → selling → profit.
+                </span>
+
+            </button>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- EGG PRODUCTION MODULE -->
+        <!-- ================================================= -->
+
+        <section id="productionModule">
+
+            <div class="card">
+
+                <div class="section-head">
+
+                    <div>
+
+                        <h2>
+                            🥚 Farm Egg Production
+                        </h2>
+
+                        <p class="muted">
+                            Current chickens are automatically taken from Chicken Management.
+                        </p>
+
+                    </div>
+
+                    <select
+                        id="productionFarm"
+                        style="max-width:250px"
+                    ></select>
+
+                </div>
+
+                <div class="info-box">
+                    Current chicken count is controlled from Chicken Management.
+                    Eggs produced are added to farm inventory.
+                    Egg sales remove eggs from inventory.
+                    Profit uses FIFO cost of eggs sold.
+                </div>
+
+                <div
+                    class="inventory-box"
+                >
+
+                    <strong>🥚 Farm Egg Inventory</strong>
+
+                    <div
+                        class="inventory-grid"
+                        id="inventorySummary"
+                    ></div>
+
+                </div>
+
+                <div
+                    class="summary-grid"
+                    id="productionSummary"
+                    style="margin-top:15px"
+                ></div>
+
+            </div>
+
+
+            <!-- DAILY PRODUCTION -->
+
+            <div class="card">
+
+                <h3>
+                    ➕ Daily Egg Production
+                </h3>
+
+                <div class="form-grid">
+
+                    <div>
+
+                        <label>
+                            Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="prodDate"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Current Chickens
+                        </label>
+
+                        <input
+                            id="prodChickens"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Eggs Collected
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            id="prodEggs"
+                            placeholder="Enter eggs collected"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Feed Cost per Chicken (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            id="feedPerChicken"
+                            placeholder="Enter feed cost per chicken"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Total Feed Cost (₹)
+                        </label>
+
+                        <input
+                            id="feedTotal"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Cost per Egg (₹)
+                        </label>
+
+                        <input
+                            id="costPerEgg"
+                            readonly
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="warning-box">
+                    Total Feed Cost =
+                    <strong>
+                        Current Chickens × Feed Cost per Chicken
+                    </strong>
+                    <br>
+                    Cost per Egg =
+                    <strong>
+                        Total Feed Cost ÷ Eggs Collected
+                    </strong>
+                </div>
+
+
+                <button
+                    class="primary"
+                    style="width:100%;margin-top:18px"
+                    onclick="saveProduction()"
+                >
+                    💾 Save Production
+                </button>
+
+                <div id="prodStatus"></div>
+
+            </div>
+
+
+            <!-- OWN FARM EGG SALES -->
+
+            <div class="card">
+
+                <h3>
+                    💰 Sell Own Farm Eggs
+                </h3>
+
+                <p class="muted">
+                    Eggs are sold from farm inventory.
+                    The system calculates the cost of the eggs sold using FIFO costing.
+                </p>
+
+                <div class="stock-box">
+
+                    Current Farm Egg Stock:
+                    <strong id="farmStock">
+                        0
+                    </strong>
+                    eggs
+
+                    <br>
+
+                    <span class="muted">
+                        Inventory Value:
+                        <strong id="farmStockValue">
+                            ₹0.00
+                        </strong>
+                    </span>
+
+                </div>
+
+
+                <div class="form-grid">
+
+                    <div>
+
+                        <label>
+                            Sale Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="farmSaleDate"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Eggs Sold
+                        </label>
+
+                        <input
+                            type="number"
+                            min="1"
+                            id="farmSaleQty"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Selling Rate / Egg (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            id="farmSaleRate"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="salePreview"
+                    class="info-box"
+                >
+                    Enter sale quantity and rate to see the expected sale amount and estimated profit.
+                </div>
+
+
+                <button
+                    class="blue"
+                    style="margin-top:17px"
+                    onclick="saveFarmSale()"
+                >
+                    💵 Save Farm Egg Sale
+                </button>
+
+                <div id="farmSaleStatus"></div>
+
+            </div>
+
+
+            <!-- PRODUCTION HISTORY -->
+
+            <div class="card">
+
+                <div class="section-head">
+
+                    <h3>
+                        📋 Production & Farm Profit
+                    </h3>
+
+                    <div class="toolbar">
+
+                        <button
+                            class="light"
+                            onclick="setProductionFilter('7')"
+                        >
+                            7 Days
+                        </button>
+
+                        <button
+                            class="light"
+                            onclick="setProductionFilter('month')"
+                        >
+                            This Month
+                        </button>
+
+                        <button
+                            class="light"
+                            onclick="toggleCustom('prod')"
+                        >
+                            Custom
+                        </button>
+
+                        <button
+                            class="primary"
+                            onclick="downloadProductionPDF()"
+                        >
+                            📄 PDF
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="prodCustom"
+                    class="filter-grid hidden"
+                    style="margin:15px 0"
+                >
+
+                    <div>
+
+                        <label>
+                            From
+                        </label>
+
+                        <input
+                            type="date"
+                            id="prodFrom"
+                        >
+
+                    </div>
+
+                    <div>
+
+                        <label>
+                            To
+                        </label>
+
+                        <input
+                            type="date"
+                            id="prodTo"
+                        >
+
+                    </div>
+
+                    <button
+                        class="primary"
+                        onclick="loadProduction()"
+                    >
+                        Apply
+                    </button>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Date</th>
+                                <th>Chickens</th>
+                                <th>Eggs</th>
+                                <th>Feed/Chicken</th>
+                                <th>Feed Cost</th>
+                                <th>Cost/Egg</th>
+                                <th>Eggs Sold</th>
+                                <th>Sales</th>
+                                <th>Cost of Eggs Sold</th>
+                                <th>Profit</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="productionTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- CHICKEN MANAGEMENT MODULE -->
+        <!-- ================================================= -->
+
+        <section
+            id="chickenModule"
+            class="hidden"
+        >
+
+            <div class="card">
+
+                <div class="section-head">
+
+                    <div>
+
+                        <h2>
+                            🐔 Chicken Management
+                        </h2>
+
+                        <p class="muted">
+                            Remaining chickens automatically flow into Egg Production.
+                        </p>
+
+                    </div>
+
+                    <select
+                        id="chickenFarm"
+                        style="max-width:250px"
+                    ></select>
+
+                </div>
+
+
+                <div
+                    class="form-grid"
+                    style="margin-top:18px"
+                >
+
+                    <div>
+
+                        <label>
+                            Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="chDate"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Current Chickens Before Death
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            id="chCurrent"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Deaths
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            value="0"
+                            id="chDeaths"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Remaining Chickens
+                        </label>
+
+                        <input
+                            id="chRemaining"
+                            readonly
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    class="primary"
+                    style="margin-top:17px"
+                    onclick="saveChicken()"
+                >
+                    💾 Save Chicken Record
+                </button>
+
+                <div id="chStatus"></div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="section-head">
+
+                    <h3>
+                        📋 Chicken / Death History
+                    </h3>
+
+                    <button
+                        class="primary"
+                        onclick="downloadChickenPDF()"
+                    >
+                        📄 Download PDF
+                    </button>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Date</th>
+                                <th>Current</th>
+                                <th>Deaths</th>
+                                <th>Remaining</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="chickenTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- EGG TRADING MODULE -->
+        <!-- ================================================= -->
+
+        <section
+            id="tradingModule"
+            class="hidden"
+        >
+
+            <div class="card">
+
+                <h2>
+                    🥚🔄 Egg Trading
+                </h2>
+
+                <p class="muted">
+                    This is separate from your own farm eggs.
+                    Enter the quantity and price for eggs taken/bought and sold.
+                    Profit is calculated only on eggs actually sold.
+                </p>
+
+
+                <div class="form-grid">
+
+                    <div>
+
+                        <label>
+                            Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="tradeDate"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Eggs Taken / Bought
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            id="tradeInQty"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Taking Price / Egg (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            id="tradeInRate"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Eggs Sold
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            id="tradeOutQty"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Selling Price / Egg (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            id="tradeOutRate"
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Purchase / Taking Total (₹)
+                        </label>
+
+                        <input
+                            id="tradeInTotal"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Selling Total (₹)
+                        </label>
+
+                        <input
+                            id="tradeOutTotal"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Cost of Eggs Sold (₹)
+                        </label>
+
+                        <input
+                            id="tradeSoldCost"
+                            readonly
+                        >
+
+                    </div>
+
+
+                    <div>
+
+                        <label>
+                            Profit (₹)
+                        </label>
+
+                        <input
+                            id="tradeProfit"
+                            readonly
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="warning-box">
+                    Trading profit =
+                    <strong>
+                        Selling Total − Cost of Eggs Actually Sold
+                    </strong>
+                    <br>
+                    Unsold purchased eggs remain as trading stock.
+                </div>
+
+
+                <button
+                    class="primary"
+                    style="width:100%;margin-top:18px"
+                    onclick="saveTrade()"
+                >
+                    💾 Save Trading Record
+                </button>
+
+                <div id="tradeStatus"></div>
+
+            </div>
+
+
+            <!-- TRADING HISTORY -->
+
+            <div class="card">
+
+                <div class="section-head">
+
+                    <h3>
+                        📋 Trading Records
+                    </h3>
+
+                    <div class="toolbar">
+
+                        <button
+                            class="light"
+                            onclick="setTradeFilter('7')"
+                        >
+                            7 Days
+                        </button>
+
+                        <button
+                            class="light"
+                            onclick="setTradeFilter('month')"
+                        >
+                            This Month
+                        </button>
+
+                        <button
+                            class="light"
+                            onclick="toggleCustom('trade')"
+                        >
+                            Custom
+                        </button>
+
+                        <button
+                            class="primary"
+                            onclick="downloadTradingPDF()"
+                        >
+                            📄 PDF
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="tradeCustom"
+                    class="filter-grid hidden"
+                    style="margin:15px 0"
+                >
+
+                    <div>
+
+                        <label>
+                            From
+                        </label>
+
+                        <input
+                            type="date"
+                            id="tradeFrom"
+                        >
+
+                    </div>
+
+                    <div>
+
+                        <label>
+                            To
+                        </label>
+
+                        <input
+                            type="date"
+                            id="tradeTo"
+                        >
+
+                    </div>
+
+                    <button
+                        class="primary"
+                        onclick="loadTrading()"
+                    >
+                        Apply
+                    </button>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Date</th>
+                                <th>Taken</th>
+                                <th>Take Rate</th>
+                                <th>Take Total</th>
+                                <th>Sold</th>
+                                <th>Sell Rate</th>
+                                <th>Sell Total</th>
+                                <th>Cost of Eggs Sold</th>
+                                <th>Profit</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="tradingTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   SUPABASE
+========================================================= */
+
+const SUPABASE_URL =
+    "https://wshqereowgoehembrtml.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_cPIYVFoxV5coUzrzY5_F_A__2iPvU_l";
+
+const supabaseClient =
+    supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY,
+        {
+            auth:{
+                persistSession:true,
+                autoRefreshToken:true,
+                detectSessionInUrl:true
+            }
+        }
+    );
+
+
+/* =========================================================
+   GLOBAL VARIABLES
+========================================================= */
+
+let currentUser = null;
+
+let userFarms = [];
+
+let selectedFarm = null;
+
+let prodFilter = "7";
+
+let tradeFilter = "7";
+
+let prodRows = [];
+
+let allProdRows = [];
+
+let tradeRows = [];
+
+let chickenRows = [];
+
+let farmSales = [];
+
+let allFarmSales = [];
+
+let inventoryLedger = [];
+
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+const $ = id =>
+    document.getElementById(id);
+
+
+const today = () =>
+    new Date().toISOString().slice(0,10);
+
+
+const money = n =>
+    "₹" + Number(n || 0).toFixed(2);
+
+
+const esc = value =>
+    String(value ?? "")
+        .replace(
+            /[&<>"']/g,
+            m => ({
+                "&":"&amp;",
+                "<":"&lt;",
+                ">":"&gt;",
+                '"':"&quot;",
+                "'":"&#039;"
+            }[m])
+        );
+
+
+function msg(id,text,type){
+
+    $(id).innerHTML =
+        `<div class="status ${type}">
+            ${esc(text)}
+        </div>`;
+}
+
+
+function clearMsg(id){
+
+    $(id).innerHTML = "";
+}
+
+
+/* =========================================================
+   DATE RANGE
+========================================================= */
+
+function range(filter,fromId,toId){
+
+    let to = today();
+
+    let from;
+
+    if(filter === "7"){
+
+        let d = new Date();
+
+        d.setDate(
+            d.getDate() - 6
+        );
+
+        from =
+            d.toISOString().slice(0,10);
+
+    }
+    else if(filter === "month"){
+
+        let d = new Date();
+
+        from =
+            new Date(
+                d.getFullYear(),
+                d.getMonth(),
+                1
+            )
+            .toISOString()
+            .slice(0,10);
+
+    }
+    else{
+
+        from = $(fromId).value;
+
+        to = $(toId).value;
+
+    }
+
+    return {
+        from,
+        to
+    };
+}
+
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+async function login(e){
+
+    e.preventDefault();
+
+    clearMsg("loginStatus");
+
+    const loginBtn =
+        $("loginBtn");
+
+    loginBtn.disabled = true;
+
+    loginBtn.textContent =
+        "Logging in...";
+
+    try{
+
+        const email =
+            $("loginEmail")
+                .value
+                .trim();
+
+        const password =
+            $("loginPassword").value;
+
+        if(!email || !password){
+
+            throw new Error(
+                "Please enter email and password."
+            );
+        }
+
+        const {
+            data,
+            error
+        } =
+            await supabaseClient.auth
+                .signInWithPassword({
+                    email,
+                    password
+                });
+
+        if(error)
+            throw new Error(error.message);
+
+        if(!data || !data.user)
+            throw new Error(
+                "Login succeeded but no user was returned."
+            );
+
+        currentUser =
+            data.user;
+
+        msg(
+            "loginStatus",
+            "Login successful. Loading dashboard...",
+            "success"
+        );
+
+        await startApp();
+
+    }
+    catch(error){
+
+        console.error(
+            "LOGIN ERROR:",
+            error
+        );
+
+        msg(
+            "loginStatus",
+            error.message ||
+            "Login failed.",
+            "error"
+        );
+
+    }
+    finally{
+
+        loginBtn.disabled = false;
+
+        loginBtn.textContent =
+            "Login";
+
+    }
+}
+
+
+$("loginForm")
+    .addEventListener(
+        "submit",
+        login
+    );
+
+
+/* =========================================================
+   FORGOT PASSWORD
+========================================================= */
+
+function showForgot(){
+
+    $("loginPage")
+        .classList
+        .add("hidden");
+
+    $("forgotPage")
+        .classList
+        .remove("hidden");
+}
+
+
+function showLogin(){
+
+    $("forgotPage")
+        .classList
+        .add("hidden");
+
+    $("loginPage")
+        .classList
+        .remove("hidden");
+}
+
+
+async function resetPassword(){
+
+    const email =
+        $("resetEmail")
+            .value
+            .trim();
+
+    if(!email){
+
+        return msg(
+            "resetStatus",
+            "Enter your email.",
+            "error"
+        );
+    }
+
+    const {
+        error
+    } =
+        await supabaseClient.auth
+            .resetPasswordForEmail(
+                email,
+                {
+                    redirectTo:
+                        location.origin +
+                        location.pathname
+                }
+            );
+
+    if(error){
+
+        msg(
+            "resetStatus",
+            error.message,
+            "error"
+        );
+
+    }
+    else{
+
+        msg(
+            "resetStatus",
+            "Password reset link sent.",
+            "success"
+        );
+
+    }
+}
+
+
+/* =========================================================
+   LOGOUT
+========================================================= */
+
+async function logout(){
+
+    await supabaseClient.auth.signOut();
+
+    location.reload();
+}
+
+
+/* =========================================================
+   START APP
+========================================================= */
+
+async function startApp(){
+
+    currentUser =
+        currentUser ||
+        (
+            await supabaseClient.auth
+                .getUser()
+        ).data.user;
+
+    if(!currentUser)
+        return;
+
+    $("userEmail").textContent =
+        currentUser.email;
+
+    $("loginPage")
+        .classList
+        .add("hidden");
+
+    $("forgotPage")
+        .classList
+        .add("hidden");
+
+    $("app")
+        .classList
+        .remove("hidden");
+
+    await loadFarms();
+}
+
+
+/* =========================================================
+   LOAD FARMS
+========================================================= */
+
+async function loadFarms(){
+
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .from("farm_users")
+            .select(`
+                farm_id,
+                access_role,
+                farms(
+                    id,
+                    name,
+                    location,
+                    initial_chicken_count,
+                    current_chicken_count,
+                    is_active
+                )
+            `)
+            .eq(
+                "user_id",
+                currentUser.id
+            );
+
+    if(error){
+
+        alert(error.message);
+
+        return;
+    }
+
+    userFarms =
+        (data || [])
+            .filter(x => x.farms);
+
+    [
+        "productionFarm",
+        "chickenFarm"
+    ]
+    .forEach(id => {
+
+        $(id).innerHTML =
+            userFarms
+                .map(x =>
+                    `<option value="${x.farm_id}">
+                        ${esc(x.farms.name)}
+                    </option>`
+                )
+                .join("");
+
+    });
+
+    if(userFarms.length){
+
+        selectedFarm =
+            userFarms[0].farms;
+
+        $("productionFarm").value =
+            selectedFarm.id;
+
+        $("chickenFarm").value =
+            selectedFarm.id;
+    }
+
+    setDefaults();
+
+    await loadChicken();
+
+    await loadProduction();
+
+    await loadTrading();
+}
+
+
+/* =========================================================
+   SELECT FARM
+========================================================= */
+
+function selected(id){
+
+    return userFarms.find(
+        x =>
+            x.farm_id === $(id).value
+    )?.farms || null;
+}
+
+
+/* =========================================================
+   DEFAULT VALUES
+========================================================= */
+
+function setDefaults(){
+
+    $("prodDate").value =
+        today();
+
+    $("farmSaleDate").value =
+        today();
+
+    $("chDate").value =
+        today();
+
+    $("tradeDate").value =
+        today();
+
+    calculateProduction();
+
+    calculateChicken();
+
+    calculateTrade();
+
+    updateSalePreview();
+}
+
+
+/* =========================================================
+   MODULE SWITCH
+========================================================= */
+
+function switchModule(m){
+
+    [
+        "production",
+        "chicken",
+        "trading"
+    ]
+    .forEach(x => {
+
+        $(x + "Module")
+            .classList
+            .toggle(
+                "hidden",
+                x !== m
+            );
+
+        $("tab" +
+            x[0].toUpperCase() +
+            x.slice(1)
+        )
+        .classList
+        .toggle(
+            "active",
+            x === m
+        );
+
+    });
+
+    if(m === "production")
+        loadProduction();
+
+    if(m === "chicken")
+        loadChicken();
+
+    if(m === "trading")
+        loadTrading();
+}
+
+
+function goHome(){
+
+    switchModule(
+        "production"
+    );
+}
+
+
+/* =========================================================
+   FARM SELECT CHANGES
+========================================================= */
+
+$("productionFarm")
+    .addEventListener(
+        "change",
+        async () => {
+
+            selectedFarm =
+                selected(
+                    "productionFarm"
+                );
+
+            await loadProduction();
+
+        }
+    );
+
+
+$("chickenFarm")
+    .addEventListener(
+        "change",
+        async () => {
+
+            selectedFarm =
+                selected(
+                    "chickenFarm"
+                );
+
+            await loadChicken();
+
+        }
+    );
+
+
+/* =========================================================
+   CURRENT CHICKENS FOR PRODUCTION
+========================================================= */
+
+async function currentChickensFor(
+    farmId,
+    date
+){
+
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .from("chicken_management")
+            .select(
+                "remaining_chickens"
+            )
+            .eq(
+                "farm_id",
+                farmId
+            )
+            .lte(
+                "record_date",
+                date
+            )
+            .order(
+                "record_date",
+                {
+                    ascending:false
+                }
+            )
+            .limit(1);
+
+    if(
+        !error &&
+        data &&
+        data.length
+    ){
+
+        return Number(
+            data[0].remaining_chickens
+        );
+    }
+
+    /*
+       If there is no chicken management
+       record before this date, use the
+       farm's initial/current count.
+    */
+
+    const farm =
+        userFarms.find(
+            x =>
+                x.farm_id === farmId
+        )?.farms;
+
+    return Number(
+        farm?.initial_chicken_count ||
+        farm?.current_chicken_count ||
+        0
+    );
+}
+
+
+/* =========================================================
+   LOAD ALL FARM INVENTORY DATA
+========================================================= */
+
+async function loadAllFarmInventoryData(){
+
+    if(!selectedFarm)
+        return;
+
+    const {
+        data:production,
+        error:productionError
+    } =
+        await supabaseClient
+            .from("egg_production")
+            .select("*")
+            .eq(
+                "farm_id",
+                selectedFarm.id
+            )
+            .order(
+                "record_date",
+                {
+                    ascending:true
+                }
+            );
+
+    if(productionError)
+        throw productionError;
+
+    const {
+        data:sales,
+        error:salesError
+    } =
+        await supabaseClient
+            .from("farm_egg_sales")
+            .select("*")
+            .eq(
+                "farm_id",
+                selectedFarm.id
+            )
+            .order(
+                "sale_date",
+                {
+                    ascending:true
+                }
+            );
+
+    if(salesError)
+        throw salesError;
+
+    allProdRows =
+        production || [];
+
+    allFarmSales =
+        sales || [];
+
+    /*
+       Build the complete inventory ledger.
+       FIFO is used for cost of eggs sold.
+    */
+
+    inventoryLedger =
+        buildFarmInventoryLedger(
+            allProdRows,
+            allFarmSales
+        );
+}
+
+
+/* =========================================================
+   FARM INVENTORY FIFO LEDGER
+========================================================= */
+
+function buildFarmInventoryLedger(
+    productions,
+    sales
+){
+
+    /*
+       Each production row becomes
+       an inventory batch.
+
+       Example:
+
+       Aug 13
+       2610 eggs
+       ₹3.72/egg
+
+       Aug 14
+       2650 eggs
+       ₹3.58/egg
+
+       Sales consume the oldest batch first.
+    */
+
+    const batches =
+        productions
+            .map((p,index) => ({
+                id:
+                    p.id ||
+                    `${p.record_date}-${index}`,
+
+                date:
+                    p.record_date,
+
+                quantity:
+                    Number(
+                        p.eggs_collected || 0
+                    ),
+
+                remaining:
+                    Number(
+                        p.eggs_collected || 0
+                    ),
+
+                unitCost:
+                    Number(
+                        p.cost_per_egg || 0
+                    )
+            }))
+            .sort((a,b) =>
+                a.date.localeCompare(b.date)
+            );
+
+    const saleResults = [];
+
+    const sortedSales =
+        [...sales]
+            .map((s,index) => ({
+                ...s,
+                _index:index
+            }))
+            .sort((a,b) => {
+
+                const dateCompare =
+                    a.sale_date.localeCompare(
+                        b.sale_date
+                    );
+
+                if(dateCompare !== 0)
+                    return dateCompare;
+
+                return (
+                    a._index -
+                    b._index
+                );
+
+            });
+
+    /*
+       IMPORTANT:
+
+       Production on a sale date is treated
+       as available before that day's sale.
+
+       This is appropriate for a daily farm
+       production record where eggs collected
+       during the day are included in stock.
+    */
+
+    for(const sale of sortedSales){
+
+        let quantityToAllocate =
+            Number(
+                sale.quantity || 0
+            );
+
+        let cogs = 0;
+
+        const allocations = [];
+
+        for(const batch of batches){
+
+            if(
+                batch.date >
+                sale.sale_date
+            )
+                continue;
+
+            if(
+                quantityToAllocate <= 0
+            )
+                break;
+
+            if(
+                batch.remaining <= 0
+            )
+                continue;
+
+            const used =
+                Math.min(
+                    quantityToAllocate,
+                    batch.remaining
+                );
+
+            const batchCost =
+                used *
+                batch.unitCost;
+
+            cogs += batchCost;
+
+            allocations.push({
+                productionDate:
+                    batch.date,
+
+                quantity:
+                    used,
+
+                unitCost:
+                    batch.unitCost,
+
+                cost:
+                    batchCost
+            });
+
+            batch.remaining -= used;
+
+            quantityToAllocate -= used;
+        }
+
+        const quantitySold =
+            Number(
+                sale.quantity || 0
+            );
+
+        const salesAmount =
+            Number(
+                sale.total_sales ||
+                (
+                    Number(sale.quantity || 0) *
+                    Number(sale.selling_rate || 0)
+                )
+            );
+
+        const profit =
+            salesAmount -
+            cogs;
+
+        saleResults.push({
+
+            saleId:
+                sale.id,
+
+            saleDate:
+                sale.sale_date,
+
+            quantity:
+                quantitySold,
+
+            rate:
+                Number(
+                    sale.selling_rate || 0
+                ),
+
+            salesAmount,
+
+            cogs,
+
+            profit,
+
+            uncostedQuantity:
+                quantityToAllocate,
+
+            allocations
+
+        });
+    }
+
+    /*
+       Remaining inventory after all sales.
+    */
+
+    let remainingQuantity = 0;
+
+    let remainingValue = 0;
+
+    const remainingBatches = [];
+
+    batches.forEach(batch => {
+
+        if(batch.remaining > 0){
+
+            remainingQuantity +=
+                batch.remaining;
+
+            remainingValue +=
+                batch.remaining *
+                batch.unitCost;
+
+            remainingBatches.push({
+                date:
+                    batch.date,
+
+                quantity:
+                    batch.remaining,
+
+                unitCost:
+                    batch.unitCost,
+
+                value:
+                    batch.remaining *
+                    batch.unitCost
+            });
+
+        }
+
+    });
+
+    return {
+
+        sales:
+            saleResults,
+
+        remainingQuantity,
+
+        remainingValue,
+
+        remainingBatches
+    };
+}
+
+
+/* =========================================================
+   GET SALE LEDGER RECORD
+========================================================= */
+
+function saleLedgerRecord(
+    saleId
+){
+
+    return inventoryLedger.sales.find(
+        x =>
+            String(x.saleId) ===
+            String(saleId)
+    ) || null;
+}
+
+
+/* =========================================================
+   LOAD EGG PRODUCTION
+========================================================= */
+
+async function loadProduction(){
+
+    selectedFarm =
+        selected(
+            "productionFarm"
+        );
+
+    if(!selectedFarm)
+        return;
+
+    try{
+
+        const date =
+            $("prodDate").value ||
+            today();
+
+        const chickens =
+            await currentChickensFor(
+                selectedFarm.id,
+                date
+            );
+
+        $("prodChickens").value =
+            chickens;
+
+        calculateProduction();
+
+        await loadAllFarmInventoryData();
+
+        const r =
+            range(
+                prodFilter,
+                "prodFrom",
+                "prodTo"
+            );
+
+        if(!r.from || !r.to)
+            return;
+
+        prodRows =
+            allProdRows.filter(
+                p =>
+                    p.record_date >= r.from &&
+                    p.record_date <= r.to
+            );
+
+        farmSales =
+            allFarmSales.filter(
+                s =>
+                    s.sale_date >= r.from &&
+                    s.sale_date <= r.to
+            );
+
+        updateInventoryDisplay();
+
+        renderProduction();
+
+        updateSalePreview();
+
+    }
+    catch(error){
+
+        console.error(
+            "LOAD PRODUCTION ERROR:",
+            error
+        );
+
+        msg(
+            "prodStatus",
+            error.message ||
+            "Failed to load production data.",
+            "error"
+        );
+    }
+}
+
+
+/* =========================================================
+   CALCULATE PRODUCTION
+========================================================= */
+
+function calculateProduction(){
+
+    const chickens =
+        Number(
+            $("prodChickens").value
+        ) || 0;
+
+    const feedPerChicken =
+        Number(
+            $("feedPerChicken").value
+        ) || 0;
+
+    const eggs =
+        Number(
+            $("prodEggs").value
+        ) || 0;
+
+    const totalFeedCost =
+        chickens *
+        feedPerChicken;
+
+    $("feedTotal").value =
+        totalFeedCost.toFixed(2);
+
+    $("costPerEgg").value =
+        eggs > 0
+            ? (
+                totalFeedCost /
+                eggs
+              ).toFixed(2)
+            : "0.00";
+}
+
+
+$("prodDate")
+    .addEventListener(
+        "change",
+        loadProduction
+    );
+
+
+$("prodEggs")
+    .addEventListener(
+        "input",
+        calculateProduction
+    );
+
+
+$("feedPerChicken")
+    .addEventListener(
+        "input",
+        calculateProduction
+    );
+
+
+/* =========================================================
+   SAVE PRODUCTION
+========================================================= */
+
+async function saveProduction(){
+
+    selectedFarm =
+        selected(
+            "productionFarm"
+        );
+
+    if(!selectedFarm){
+
+        return msg(
+            "prodStatus",
+            "Select a farm first.",
+            "error"
+        );
+    }
+
+    const date =
+        $("prodDate").value;
+
+    const eggs =
+        Number(
+            $("prodEggs").value
+        ) || 0;
+
+    const feedPerChicken =
+        Number(
+            $("feedPerChicken").value
+        ) || 0;
+
+    const chickens =
+        await currentChickensFor(
+            selectedFarm.id,
+            date
+        );
+
+    if(!date || eggs <= 0){
+
+        return msg(
+            "prodStatus",
+            "Enter date and eggs collected.",
+            "error"
+        );
+    }
+
+    if(chickens <= 0){
+
+        return msg(
+            "prodStatus",
+            "No current chicken record found for this date and the farm has no valid initial chicken count.",
+            "error"
+        );
+    }
+
+    if(feedPerChicken <= 0){
+
+        return msg(
+            "prodStatus",
+            "Enter feed cost per chicken.",
+            "error"
+        );
+    }
+
+    if(eggs > chickens * 2){
+
+        const proceed =
+            confirm(
+                `You entered ${eggs} eggs for ${chickens} chickens. This is unusually high. Continue?`
+            );
+
+        if(!proceed)
+            return;
+    }
+
+    const totalFeedCost =
+        chickens *
+        feedPerChicken;
+
+    const costPerEgg =
+        totalFeedCost /
+        eggs;
+
+    const row = {
+
+        farm_id:
+            selectedFarm.id,
+
+        record_date:
+            date,
+
+        current_chickens:
+            chickens,
+
+        eggs_collected:
+            eggs,
+
+        feed_per_chicken:
+            feedPerChicken,
+
+        total_feed_cost:
+            totalFeedCost,
+
+        cost_per_egg:
+            costPerEgg
+    };
+
+    const {
+        error
+    } =
+        await supabaseClient
+            .from("egg_production")
+            .upsert(
+                row,
+                {
+                    onConflict:
+                        "farm_id,record_date"
+                }
+            );
+
+    if(error){
+
+        msg(
+            "prodStatus",
+            error.message,
+            "error"
+        );
+
+    }
+    else{
+
+        msg(
+            "prodStatus",
+            "Production saved successfully.",
+            "success"
+        );
+
+        await loadProduction();
+
+    }
+}
+
+
+/* =========================================================
+   FARM STOCK AS OF A DATE
+========================================================= */
+
+function calculateStockAsOf(
+    farmId,
+    date
+){
+
+    const productions =
+        allProdRows.filter(
+            p =>
+                p.farm_id === farmId &&
+                p.record_date <= date
+        );
+
+    const sales =
+        allFarmSales.filter(
+            s =>
+                s.farm_id === farmId &&
+                s.sale_date <= date
+        );
+
+    const ledger =
+        buildFarmInventoryLedger(
+            productions,
+            sales
+        );
+
+    return ledger;
+}
+
+
+/* =========================================================
+   FARM EGG SALES PREVIEW
+========================================================= */
+
+$("farmSaleQty")
+    .addEventListener(
+        "input",
+        updateSalePreview
+    );
+
+$("farmSaleRate")
+    .addEventListener(
+        "input",
+        updateSalePreview
+    );
+
+$("farmSaleDate")
+    .addEventListener(
+        "change",
+        updateSalePreview
+    );
+
+
+function updateSalePreview(){
+
+    if(
+        !selectedFarm ||
+        !allProdRows.length &&
+        !allFarmSales.length
+    ){
+
+        $("salePreview").innerHTML =
+            "Enter sale quantity and rate to see the expected sale amount and estimated profit.";
+
+        return;
+    }
+
+    const date =
+        $("farmSaleDate").value ||
+        today();
+
+    const qty =
+        Number(
+            $("farmSaleQty").value
+        ) || 0;
+
+    const rate =
+        Number(
+            $("farmSaleRate").value
+        ) || 0;
+
+    if(qty <= 0){
+
+        $("salePreview").innerHTML =
+            "Enter sale quantity and rate to see the expected sale amount and estimated profit.";
+
+        return;
+    }
+
+    const ledger =
+        calculateStockAsOf(
+            selectedFarm.id,
+            date
+        );
+
+    const available =
+        ledger.remainingQuantity;
+
+    /*
+       Estimate COGS for this new sale
+       without changing the actual inventory.
+    */
+
+    let remainingQty = qty;
+
+    let estimatedCogs = 0;
+
+    for(
+        const batch
+        of ledger.remainingBatches
+    ){
+
+        if(remainingQty <= 0)
+            break;
+
+        const used =
+            Math.min(
+                remainingQty,
+                batch.quantity
+            );
+
+        estimatedCogs +=
+            used *
+            batch.unitCost;
+
+        remainingQty -=
+            used;
+    }
+
+    const salesAmount =
+        qty * rate;
+
+    const estimatedProfit =
+        salesAmount -
+        estimatedCogs;
+
+    if(qty > available){
+
+        $("salePreview").innerHTML =
+            `
+            <strong>⚠️ Not enough stock</strong><br>
+            Available on ${esc(date)}:
+            <strong>${available}</strong> eggs.
+            `;
+
+        return;
+    }
+
+    $("salePreview").innerHTML =
+        `
+        <strong>Sale Preview</strong><br>
+        Sales:
+        <strong>${money(salesAmount)}</strong>
+        &nbsp; | &nbsp;
+        Cost of Eggs Sold:
+        <strong>${money(estimatedCogs)}</strong>
+        &nbsp; | &nbsp;
+        Estimated Profit:
+        <strong class="${
+            estimatedProfit >= 0
+                ? "profit"
+                : "loss"
+        }">
+            ${money(estimatedProfit)}
+        </strong>
+        `;
+}
+
+
+/* =========================================================
+   SAVE FARM SALE
+========================================================= */
+
+async function saveFarmSale(){
+
+    selectedFarm =
+        selected(
+            "productionFarm"
+        );
+
+    if(!selectedFarm){
+
+        return msg(
+            "farmSaleStatus",
+            "Select a farm first.",
+            "error"
+        );
+    }
+
+    const date =
+        $("farmSaleDate").value;
+
+    const qty =
+        Number(
+            $("farmSaleQty").value
+        ) || 0;
+
+    const rate =
+        Number(
+            $("farmSaleRate").value
+        ) || 0;
+
+    if(!date){
+
+        return msg(
+            "farmSaleStatus",
+            "Enter sale date.",
+            "error"
+        );
+    }
+
+    if(qty <= 0){
+
+        return msg(
+            "farmSaleStatus",
+            "Enter sale quantity.",
+            "error"
+        );
+    }
+
+    if(rate < 0){
+
+        return msg(
+            "farmSaleStatus",
+            "Selling rate cannot be negative.",
+            "error"
+        );
+    }
+
+    try{
+
+        /*
+           IMPORTANT:
+           Stock is checked only using eggs
+           produced on or before the sale date.
+
+           Future production cannot be sold.
+        */
+
+        const ledger =
+            calculateStockAsOf(
+                selectedFarm.id,
+                date
+            );
+
+        const stock =
+            ledger.remainingQuantity;
+
+        if(qty > stock){
+
+            return msg(
+                "farmSaleStatus",
+                `Only ${stock} eggs are available on ${date}. Future production cannot be sold.`,
+                "error"
+            );
+        }
+
+        /*
+           Calculate COGS before saving.
+           This is informational only because
+           COGS is recalculated from the inventory
+           ledger whenever records are displayed.
+        */
+
+        let remainingQty = qty;
+
+        let cogs = 0;
+
+        for(
+            const batch
+            of ledger.remainingBatches
+        ){
+
+            if(remainingQty <= 0)
+                break;
+
+            const used =
+                Math.min(
+                    remainingQty,
+                    batch.quantity
+                );
+
+            cogs +=
+                used *
+                batch.unitCost;
+
+            remainingQty -=
+                used;
+        }
+
+        if(remainingQty > 0){
+
+            return msg(
+                "farmSaleStatus",
+                "Unable to calculate the cost of all eggs being sold.",
+                "error"
+            );
+        }
+
+        const salesAmount =
+            qty * rate;
+
+        const profit =
+            salesAmount -
+            cogs;
+
+        const {
+            error
+        } =
+            await supabaseClient
+                .from("farm_egg_sales")
+                .insert({
+
+                    farm_id:
+                        selectedFarm.id,
+
+                    sale_date:
+                        date,
+
+                    quantity:
+                        qty,
+
+                    selling_rate:
+                        rate,
+
+                    total_sales:
+                        salesAmount
+
+                });
+
+        if(error){
+
+            msg(
+                "farmSaleStatus",
+                error.message,
+                "error"
+            );
+
+        }
+        else{
+
+            msg(
+                "farmSaleStatus",
+                `Sale saved. Sales ${money(salesAmount)}, Cost of Eggs Sold ${money(cogs)}, Profit ${money(profit)}.`,
+                "success"
+            );
+
+            $("farmSaleQty").value =
+                "";
+
+            $("farmSaleRate").value =
+                "";
+
+            await loadProduction();
+
+        }
+
+    }
+    catch(error){
+
+        console.error(
+            "SAVE FARM SALE ERROR:",
+            error
+        );
+
+        msg(
+            "farmSaleStatus",
+            error.message ||
+            "Failed to save farm sale.",
+            "error"
+        );
+    }
+}
+
+
+/* =========================================================
+   UPDATE INVENTORY DISPLAY
+========================================================= */
+
+function updateInventoryDisplay(){
+
+    const stock =
+        inventoryLedger.remainingQuantity;
+
+    const value =
+        inventoryLedger.remainingValue;
+
+    $("farmStock").textContent =
+        stock;
+
+    $("farmStockValue").textContent =
+        money(value);
+
+    $("inventorySummary").innerHTML = `
+
+        <div class="inventory-item">
+            <span>Current Stock</span>
+            <strong>${stock}</strong>
+        </div>
+
+        <div class="inventory-item">
+            <span>Inventory Value</span>
+            <strong>${money(value)}</strong>
+        </div>
+
+        <div class="inventory-item">
+            <span>Average Stock Cost</span>
+            <strong>
+                ${
+                    stock > 0
+                        ? money(value / stock)
+                        : money(0)
+                }
+            </strong>
+        </div>
+
+    `;
+}
+
+
+/* =========================================================
+   PRODUCTION FILTER
+========================================================= */
+
+function setProductionFilter(x){
+
+    prodFilter = x;
+
+    loadProduction();
+}
+
+
+function toggleCustom(x){
+
+    const id =
+        x === "prod"
+            ? "prodCustom"
+            : "tradeCustom";
+
+    $(id)
+        .classList
+        .toggle("hidden");
+}
+
+
+/* =========================================================
+   PRODUCTION ROW SALE DATA
+========================================================= */
+
+function getSalesForDate(
+    date
+){
+
+    return allFarmSales.filter(
+        s =>
+            s.sale_date === date
+    );
+}
+
+
+/* =========================================================
+   PRODUCTION ROW PROFIT
+========================================================= */
+
+function getProductionSaleMetrics(
+    date
+){
+
+    const sales =
+        getSalesForDate(date);
+
+    let sold = 0;
+
+    let salesAmount = 0;
+
+    let cogs = 0;
+
+    let profit = 0;
+
+    sales.forEach(sale => {
+
+        const result =
+            saleLedgerRecord(
+                sale.id
+            );
+
+        sold +=
+            Number(
+                sale.quantity || 0
+            );
+
+        salesAmount +=
+            Number(
+                sale.total_sales ||
+                0
+            );
+
+        if(result){
+
+            cogs +=
+                result.cogs;
+
+            profit +=
+                result.profit;
+
+        }
+
+    });
+
+    return {
+
+        sold,
+
+        salesAmount,
+
+        cogs,
+
+        profit
+
+    };
+}
+
+
+/* =========================================================
+   RENDER PRODUCTION
+========================================================= */
+
+function renderProduction(){
+
+    const tbody =
+        $("productionTable");
+
+    tbody.innerHTML = "";
+
+    let periodProfit = 0;
+
+    let periodCogs = 0;
+
+    let periodSales = 0;
+
+    const filteredSales =
+        allFarmSales.filter(
+            s =>
+                prodRows.some(
+                    p =>
+                        p.record_date ===
+                        s.sale_date
+                )
+        );
+
+    if(!prodRows.length){
+
+        tbody.innerHTML = `
+            <tr>
+                <td
+                    colspan="10"
+                    class="empty"
+                >
+                    No production records.
+                </td>
+            </tr>
+        `;
+
+    }
+    else{
+
+        prodRows.forEach(r => {
+
+            const metrics =
+                getProductionSaleMetrics(
+                    r.record_date
+                );
+
+            periodProfit +=
+                metrics.profit;
+
+            periodCogs +=
+                metrics.cogs;
+
+            periodSales +=
+                metrics.salesAmount;
+
+            tbody.innerHTML += `
+                <tr>
+
+                    <td>
+                        ${esc(r.record_date)}
+                    </td>
+
+                    <td>
+                        ${Number(
+                            r.current_chickens || 0
+                        )}
+                    </td>
+
+                    <td>
+                        ${Number(
+                            r.eggs_collected || 0
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            r.feed_per_chicken
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            r.total_feed_cost
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            r.cost_per_egg
+                        )}
+                    </td>
+
+                    <td>
+                        ${metrics.sold}
+                    </td>
+
+                    <td>
+                        ${money(
+                            metrics.salesAmount
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            metrics.cogs
+                        )}
+                    </td>
+
+                    <td
+                        class="${
+                            metrics.profit >= 0
+                                ? "profit"
+                                : "loss"
+                        }"
+                    >
+                        ${money(
+                            metrics.profit
+                        )}
+                    </td>
+
+                </tr>
+            `;
+        });
+
+    }
+
+    const totalEggs =
+        prodRows.reduce(
+            (a,r) =>
+                a +
+                Number(
+                    r.eggs_collected || 0
+                ),
+            0
+        );
+
+    const totalFeedCost =
+        prodRows.reduce(
+            (a,r) =>
+                a +
+                Number(
+                    r.total_feed_cost || 0
+                ),
+            0
+        );
+
+    /*
+       The period's profit is based on
+       sales whose sale dates fall inside
+       the selected production rows.
+
+       Feed costs are NOT simply subtracted
+       from sales.
+
+       Instead:
+       Profit = Sales - COGS
+    */
+
+    $("productionSummary").innerHTML = `
+
+        <div class="summary-card">
+            <span>Eggs Produced</span>
+            <strong>
+                ${totalEggs}
+            </strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Feed Cost</span>
+            <strong>
+                ${money(totalFeedCost)}
+            </strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Sales in Period</span>
+            <strong>
+                ${money(periodSales)}
+            </strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Cost of Eggs Sold</span>
+            <strong>
+                ${money(periodCogs)}
+            </strong>
+        </div>
+
+        <div class="summary-card">
+
+            <span>Actual Profit</span>
+
+            <strong
+                class="${
+                    periodProfit >= 0
+                        ? "profit"
+                        : "loss"
+                }"
+            >
+                ${money(periodProfit)}
+            </strong>
+
+        </div>
+
+    `;
+}
+
+
+/* =========================================================
+   CHICKEN MANAGEMENT CALCULATION
+========================================================= */
+
+$("chCurrent")
+    .addEventListener(
+        "input",
+        calculateChicken
+    );
+
+
+$("chDeaths")
+    .addEventListener(
+        "input",
+        calculateChicken
+    );
+
+
+function calculateChicken(){
+
+    const current =
+        Number(
+            $("chCurrent").value
+        ) || 0;
+
+    const deaths =
+        Number(
+            $("chDeaths").value
+        ) || 0;
+
+    $("chRemaining").value =
+        Math.max(
+            0,
+            current - deaths
+        );
+}
+
+
+/* =========================================================
+   LOAD CHICKEN MANAGEMENT
+========================================================= */
+
+async function loadChicken(){
+
+    selectedFarm =
+        selected(
+            "chickenFarm"
+        );
+
+    if(!selectedFarm)
+        return;
+
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .from("chicken_management")
+            .select("*")
+            .eq(
+                "farm_id",
+                selectedFarm.id
+            )
+            .order(
+                "record_date",
+                {
+                    ascending:false
+                }
+            );
+
+    if(error){
+
+        msg(
+            "chStatus",
+            error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    chickenRows =
+        data || [];
+
+    const latest =
+        chickenRows[0];
+
+    if(latest){
+
+        $("chCurrent").value =
+            latest.remaining_chickens;
+
+    }
+    else{
+
+        $("chCurrent").value =
+            selectedFarm.current_chicken_count ||
+            selectedFarm.initial_chicken_count ||
+            0;
+    }
+
+    calculateChicken();
+
+    renderChicken();
+}
+
+
+/* =========================================================
+   SAVE CHICKEN
+========================================================= */
+
+async function saveChicken(){
+
+    selectedFarm =
+        selected(
+            "chickenFarm"
+        );
+
+    if(!selectedFarm){
+
+        return msg(
+            "chStatus",
+            "Select a farm first.",
+            "error"
+        );
+    }
+
+    const date =
+        $("chDate").value;
+
+    const current =
+        Number(
+            $("chCurrent").value
+        ) || 0;
+
+    const deaths =
+        Number(
+            $("chDeaths").value
+        ) || 0;
+
+    if(!date){
+
+        return msg(
+            "chStatus",
+            "Enter date.",
+            "error"
+        );
+    }
+
+    if(current < 0){
+
+        return msg(
+            "chStatus",
+            "Current chickens cannot be negative.",
+            "error"
+        );
+    }
+
+    if(deaths < 0){
+
+        return msg(
+            "chStatus",
+            "Deaths cannot be negative.",
+            "error"
+        );
+    }
+
+    if(deaths > current){
+
+        return msg(
+            "chStatus",
+            "Deaths cannot exceed current chickens.",
+            "error"
+        );
+    }
+
+    const remaining =
+        current - deaths;
+
+    const {
+        error
+    } =
+        await supabaseClient
+            .from("chicken_management")
+            .upsert(
+
+                {
+                    farm_id:
+                        selectedFarm.id,
+
+                    record_date:
+                        date,
+
+                    current_chickens:
+                        current,
+
+                    deaths:
+                        deaths,
+
+                    remaining_chickens:
+                        remaining
+                },
+
+                {
+                    onConflict:
+                        "farm_id,record_date"
+                }
+
+            );
+
+    if(error){
+
+        msg(
+            "chStatus",
+            error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    const {
+        error:farmError
+    } =
+        await supabaseClient
+            .from("farms")
+            .update({
+                current_chicken_count:
+                    remaining
+            })
+            .eq(
+                "id",
+                selectedFarm.id
+            );
+
+    if(farmError){
+
+        console.error(
+            "Farm update:",
+            farmError.message
+        );
+    }
+
+    msg(
+        "chStatus",
+        "Chicken record saved. Egg Production will now use " +
+        remaining +
+        " chickens.",
+        "success"
+    );
+
+    await loadChicken();
+
+    await loadProduction();
+}
+
+
+/* =========================================================
+   RENDER CHICKEN
+========================================================= */
+
+function renderChicken(){
+
+    const tbody =
+        $("chickenTable");
+
+    tbody.innerHTML =
+        chickenRows.length
+
+        ?
+
+        chickenRows
+            .map(r =>
+
+                `
+                <tr>
+
+                    <td>
+                        ${esc(r.record_date)}
+                    </td>
+
+                    <td>
+                        ${Number(
+                            r.current_chickens || 0
+                        )}
+                    </td>
+
+                    <td>
+                        ${Number(
+                            r.deaths || 0
+                        )}
+                    </td>
+
+                    <td>
+                        <strong>
+                            ${Number(
+                                r.remaining_chickens || 0
+                            )}
+                        </strong>
+                    </td>
+
+                </tr>
+                `
+            )
+            .join("")
+
+        :
+
+        `
+        <tr>
+
+            <td
+                colspan="4"
+                class="empty"
+            >
+                No chicken records.
+            </td>
+
+        </tr>
+        `;
+}
+
+
+/* =========================================================
+   TRADING CALCULATIONS
+========================================================= */
+
+[
+    "tradeInQty",
+    "tradeInRate",
+    "tradeOutQty",
+    "tradeOutRate"
+]
+.forEach(id => {
+
+    $(id)
+        .addEventListener(
+            "input",
+            calculateTrade
+        );
+
+});
+
+
+function calculateTrade(){
+
+    const takenQty =
+        Number(
+            $("tradeInQty").value
+        ) || 0;
+
+    const takingRate =
+        Number(
+            $("tradeInRate").value
+        ) || 0;
+
+    const soldQty =
+        Number(
+            $("tradeOutQty").value
+        ) || 0;
+
+    const sellingRate =
+        Number(
+            $("tradeOutRate").value
+        ) || 0;
+
+    const takingTotal =
+        takenQty *
+        takingRate;
+
+    const sellingTotal =
+        soldQty *
+        sellingRate;
+
+    /*
+       IMPORTANT:
+
+       Only the eggs actually sold
+       create a cost of goods sold.
+
+       Unsold eggs remain inventory.
+    */
+
+    const soldEggCost =
+        soldQty *
+        takingRate;
+
+    const profit =
+        sellingTotal -
+        soldEggCost;
+
+    $("tradeInTotal").value =
+        takingTotal.toFixed(2);
+
+    $("tradeOutTotal").value =
+        sellingTotal.toFixed(2);
+
+    $("tradeSoldCost").value =
+        soldEggCost.toFixed(2);
+
+    $("tradeProfit").value =
+        profit.toFixed(2);
+}
+
+
+/* =========================================================
+   TRADING FILTER
+========================================================= */
+
+function setTradeFilter(x){
+
+    tradeFilter = x;
+
+    loadTrading();
+}
+
+
+/* =========================================================
+   LOAD TRADING
+========================================================= */
+
+async function loadTrading(){
+
+    if(!currentUser)
+        return;
+
+    const r =
+        range(
+            tradeFilter,
+            "tradeFrom",
+            "tradeTo"
+        );
+
+    if(!r.from || !r.to)
+        return;
+
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .from("egg_trading")
+            .select("*")
+            .eq(
+                "user_id",
+                currentUser.id
+            )
+            .gte(
+                "trade_date",
+                r.from
+            )
+            .lte(
+                "trade_date",
+                r.to
+            )
+            .order(
+                "trade_date",
+                {
+                    ascending:false
+                }
+            );
+
+    if(error){
+
+        msg(
+            "tradeStatus",
+            error.message,
+            "error"
+        );
+
+        return;
+    }
+
+    tradeRows =
+        data || [];
+
+    renderTrading();
+}
+
+
+/* =========================================================
+   SAVE TRADING
+========================================================= */
+
+async function saveTrade(){
+
+    if(!currentUser){
+
+        return msg(
+            "tradeStatus",
+            "Please login again.",
+            "error"
+        );
+    }
+
+    const date =
+        $("tradeDate").value;
+
+    const takenQty =
+        Number(
+            $("tradeInQty").value
+        ) || 0;
+
+    const takingRate =
+        Number(
+            $("tradeInRate").value
+        ) || 0;
+
+    const soldQty =
+        Number(
+            $("tradeOutQty").value
+        ) || 0;
+
+    const sellingRate =
+        Number(
+            $("tradeOutRate").value
+        ) || 0;
+
+    if(!date){
+
+        return msg(
+            "tradeStatus",
+            "Enter trading date.",
+            "error"
+        );
+    }
+
+    if(takenQty <= 0){
+
+        return msg(
+            "tradeStatus",
+            "Enter taking/buying quantity.",
+            "error"
+        );
+    }
+
+    if(soldQty <= 0){
+
+        return msg(
+            "tradeStatus",
+            "Enter selling quantity.",
+            "error"
+        );
+    }
+
+    if(soldQty > takenQty){
+
+        return msg(
+            "tradeStatus",
+            "Eggs sold cannot be greater than eggs taken/bought in this trading record.",
+            "error"
+        );
+    }
+
+    if(takingRate < 0 || sellingRate < 0){
+
+        return msg(
+            "tradeStatus",
+            "Price cannot be negative.",
+            "error"
+        );
+    }
+
+    const takingTotal =
+        takenQty *
+        takingRate;
+
+    const sellingTotal =
+        soldQty *
+        sellingRate;
+
+    /*
+       CORRECT TRADING COGS
+
+       If 10,000 eggs were bought
+       but only 6,000 were sold,
+
+       cost of eggs sold =
+       6,000 × purchase rate
+
+       NOT:
+       10,000 × purchase rate
+    */
+
+    const soldEggCost =
+        soldQty *
+        takingRate;
+
+    const profit =
+        sellingTotal -
+        soldEggCost;
+
+    const row = {
+
+        user_id:
+            currentUser.id,
+
+        trade_date:
+            date,
+
+        eggs_taken:
+            takenQty,
+
+        taking_rate:
+            takingRate,
+
+        taking_total:
+            takingTotal,
+
+        eggs_sold:
+            soldQty,
+
+        selling_rate:
+            sellingRate,
+
+        selling_total:
+            sellingTotal,
+
+        profit:
+            profit
+    };
+
+    const {
+        error
+    } =
+        await supabaseClient
+            .from("egg_trading")
+            .insert(row);
+
+    if(error){
+
+        msg(
+            "tradeStatus",
+            error.message,
+            "error"
+        );
+
+    }
+    else{
+
+        msg(
+            "tradeStatus",
+            `Trading record saved. Cost of eggs sold: ${money(soldEggCost)}. Profit: ${money(profit)}.`,
+            "success"
+        );
+
+        [
+            "tradeInQty",
+            "tradeInRate",
+            "tradeOutQty",
+            "tradeOutRate"
+        ]
+        .forEach(id => {
+
+            $(id).value = "";
+
+        });
+
+        calculateTrade();
+
+        await loadTrading();
+
+    }
+}
+
+
+/* =========================================================
+   TRADING COGS
+========================================================= */
+
+function tradingCostOfSold(r){
+
+    return (
+        Number(
+            r.eggs_sold || 0
+        ) *
+        Number(
+            r.taking_rate || 0
+        )
+    );
+}
+
+
+function tradingProfit(r){
+
+    const sellingTotal =
+        Number(
+            r.selling_total ||
+            (
+                Number(r.eggs_sold || 0) *
+                Number(r.selling_rate || 0)
+            )
+        );
+
+    const cogs =
+        tradingCostOfSold(r);
+
+    return (
+        sellingTotal -
+        cogs
+    );
+}
+
+
+/* =========================================================
+   RENDER TRADING
+========================================================= */
+
+function renderTrading(){
+
+    const tbody =
+        $("tradingTable");
+
+    if(!tradeRows.length){
+
+        tbody.innerHTML =
+            `
+            <tr>
+
+                <td
+                    colspan="9"
+                    class="empty"
+                >
+                    No trading records.
+                </td>
+
+            </tr>
+            `;
+
+        return;
+    }
+
+    tbody.innerHTML =
+        tradeRows
+            .map(r => {
+
+                const cogs =
+                    tradingCostOfSold(r);
+
+                const profit =
+                    tradingProfit(r);
+
+                return `
+
+                <tr>
+
+                    <td>
+                        ${esc(r.trade_date)}
+                    </td>
+
+                    <td>
+                        ${Number(
+                            r.eggs_taken || 0
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            r.taking_rate
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            r.taking_total
+                        )}
+                    </td>
+
+                    <td>
+                        ${Number(
+                            r.eggs_sold || 0
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            r.selling_rate
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            r.selling_total
+                        )}
+                    </td>
+
+                    <td>
+                        ${money(
+                            cogs
+                        )}
+                    </td>
+
+                    <td
+                        class="${
+                            profit >= 0
+                                ? "profit"
+                                : "loss"
+                        }"
+                    >
+                        ${money(
+                            profit
+                        )}
+                    </td>
+
+                </tr>
+
+                `;
+
+            })
+            .join("");
+}
+
+
+/* =========================================================
+   PDF GENERATOR
+========================================================= */
+
+function pdf(
+    title,
+    headers,
+    rows,
+    file
+){
+
+    const {
+        jsPDF
+    } =
+        window.jspdf;
+
+    const doc =
+        new jsPDF({
+            orientation:"landscape"
+        });
+
+    doc.setFontSize(17);
+
+    doc.text(
+        title,
+        14,
+        15
+    );
+
+    doc.setFontSize(8);
+
+    let y = 24;
+
+    /*
+       Simple column positioning.
+
+       This is more readable than putting
+       the entire row into one long string.
+    */
+
+    const pageWidth =
+        doc.internal.pageSize.getWidth();
+
+    const usableWidth =
+        pageWidth - 28;
+
+    const colWidth =
+        usableWidth /
+        headers.length;
+
+    headers.forEach(
+        (header,index) => {
+
+            doc.text(
+                String(header),
+                14 +
+                index * colWidth,
+                y
+            );
+
+        }
+    );
+
+    y += 7;
+
+    rows.forEach(row => {
+
+        if(y > 190){
+
+            doc.addPage();
+
+            y = 15;
+
+            headers.forEach(
+                (header,index) => {
+
+                    doc.text(
+                        String(header),
+                        14 +
+                        index * colWidth,
+                        y
+                    );
+
+                }
+            );
+
+            y += 7;
+        }
+
+        row.forEach(
+            (value,index) => {
+
+                let text =
+                    String(
+                        value ?? ""
+                    );
+
+                /*
+                   Prevent long text from
+                   overlapping neighbouring columns.
+                */
+
+                if(text.length > 18)
+                    text =
+                        text.slice(
+                            0,
+                            18
+                        );
+
+                doc.text(
+                    text,
+                    14 +
+                    index * colWidth,
+                    y
+                );
+
+            }
+        );
+
+        y += 6;
+
+    });
+
+    doc.save(file);
+}
+
+
+/* =========================================================
+   CHICKEN PDF
+========================================================= */
+
+function downloadChickenPDF(){
+
+    pdf(
+
+        `Chicken Death Report - ${
+            selected("chickenFarm")?.name || ""
+        }`,
+
+        [
+            "Date",
+            "Current",
+            "Deaths",
+            "Remaining"
+        ],
+
+        chickenRows.map(r => [
+
+            r.record_date,
+
+            r.current_chickens,
+
+            r.deaths,
+
+            r.remaining_chickens
+
+        ]),
+
+        "chicken-death-report.pdf"
+    );
+}
+
+
+/* =========================================================
+   TRADING PDF
+========================================================= */
+
+function downloadTradingPDF(){
+
+    pdf(
+
+        "Egg Trading Report",
+
+        [
+            "Date",
+            "Taken",
+            "Take Rate",
+            "Take Total",
+            "Sold",
+            "Sell Rate",
+            "Sell Total",
+            "COGS",
+            "Profit"
+        ],
+
+        tradeRows.map(r => {
+
+            const cogs =
+                tradingCostOfSold(r);
+
+            const profit =
+                tradingProfit(r);
+
+            return [
+
+                r.trade_date,
+
+                r.eggs_taken,
+
+                money(r.taking_rate),
+
+                money(r.taking_total),
+
+                r.eggs_sold,
+
+                money(r.selling_rate),
+
+                money(r.selling_total),
+
+                money(cogs),
+
+                money(profit)
+
+            ];
+
+        }),
+
+        "egg-trading-report.pdf"
+    );
+}
+
+
+/* =========================================================
+   PRODUCTION PDF
+========================================================= */
+
+function downloadProductionPDF(){
+
+    if(!prodRows.length){
+
+        alert(
+            "There are no production records in the selected period."
+        );
+
+        return;
+    }
+
+    pdf(
+
+        `Farm Egg Production - ${
+            selected("productionFarm")?.name || ""
+        }`,
+
+        [
+            "Date",
+            "Chickens",
+            "Eggs",
+            "Feed/Chicken",
+            "Feed Cost",
+            "Cost/Egg",
+            "Sold",
+            "Sales",
+            "COGS",
+            "Profit"
+        ],
+
+        prodRows.map(r => {
+
+            const metrics =
+                getProductionSaleMetrics(
+                    r.record_date
+                );
+
+            return [
+
+                r.record_date,
+
+                r.current_chickens,
+
+                r.eggs_collected,
+
+                money(
+                    r.feed_per_chicken
+                ),
+
+                money(
+                    r.total_feed_cost
+                ),
+
+                money(
+                    r.cost_per_egg
+                ),
+
+                metrics.sold,
+
+                money(
+                    metrics.salesAmount
+                ),
+
+                money(
+                    metrics.cogs
+                ),
+
+                money(
+                    metrics.profit
+                )
+
+            ];
+
+        }),
+
+        "farm-egg-production-report.pdf"
+    );
+}
+
+
+/* =========================================================
+   SESSION CHECK
+========================================================= */
+
+supabaseClient.auth
+    .getSession()
+    .then(({data}) => {
+
+        if(data.session){
+
+            currentUser =
+                data.session.user;
+
+            startApp();
+
+        }
+
+    });
+
+
+/* =========================================================
+   AUTH STATE
+========================================================= */
+
+supabaseClient.auth
+    .onAuthStateChange(
+        (event,session) => {
+
+            if(
+                session &&
+                !currentUser
+            ){
+
+                currentUser =
+                    session.user;
+
+                startApp();
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+</html>
